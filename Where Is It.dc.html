@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="theme-color" content="#EAE2F3">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;padding:0;}
+body{--bg:#FFFBF4;--card:#FFFFFF;--ink:#4A4059;--sub:#9A90A8;
+--sky:#EAE2F3;--circ:rgba(255,255,255,.8);
+--tint1:#FFE4D6;--tint2:#D9F1E7;--tint3:#FDF0C8;--tint4:#EAE2F3;--tint5:#DEEBF8;
+--deep1:#C05A43;--deep2:#1F7D70;--deep3:#A3742B;--deep4:#6E568A;--deep5:#3D6A96;
+--coral:#F07A5F;--teal:#3FB8A9;--gold:#F2B84B;--golddark:#9A7524;--blue:#5B8DBE;
+font-family:'Nunito',Verdana,sans-serif;color:var(--ink);background:var(--bg);transition:background .4s,color .4s;}
+a{color:#5B8DBE;} a:hover{color:#3FB8A9;}
+input,button{font-family:inherit;}
+@keyframes fadein{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:none;}}
+@keyframes count{from{stroke-dashoffset:0;}to{stroke-dashoffset:408;}}
+@keyframes burst{0%{transform:translate(-50%,-50%) scale(0);opacity:1;}60%{transform:translate(-50%,-50%) scale(1.7);opacity:1;}100%{transform:translate(-50%,-50%) scale(1.1);opacity:0;}}
+@keyframes fall{to{transform:translateY(108vh) rotate(560deg);opacity:.9;}}
+@keyframes pop{0%{transform:scale(.6);}70%{transform:scale(1.1);}100%{transform:scale(1);}}
+@keyframes floaty{0%,100%{transform:translateY(0);}50%{transform:translateY(-8px);}}
+@media (prefers-reduced-motion: reduce){*{animation:none !important;transition:none !important;}}
+</style>
+</helmet>
+<div style="max-width:480px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;user-select:none;-webkit-tap-highlight-color:transparent">
+
+  <sc-if value="{{ burstOn }}" hint-placeholder-val="{{ false }}">
+    <div style="position:fixed;left:50%;top:40%;font-size:70px;pointer-events:none;z-index:70;animation:burst .8s ease forwards">⭐</div>
+  </sc-if>
+  <sc-for list="{{ confetti }}" as="c" hint-placeholder-count="0">
+    <div style="{{ c.style }}"></div>
+  </sc-for>
+
+  <!-- ============ HOME ============ -->
+  <sc-if value="{{ isHome }}" hint-placeholder-val="{{ true }}">
+    <div style="display:flex;flex-direction:column;flex:1;animation:fadein .3s ease" data-screen-label="Home">
+      <div style="position:relative;background:var(--sky);border-radius:0 0 44px 44px;padding:28px 20px 0;overflow:hidden">
+        <div style="position:relative;z-index:1;display:flex;align-items:center;gap:13px">
+          <div style="width:56px;height:56px;border-radius:50%;background:var(--circ);display:flex;align-items:center;justify-content:center;font-family:'Baloo 2',sans-serif;font-size:24px;color:var(--deep4);font-weight:800;animation:floaty 3.5s ease-in-out infinite">?</div>
+          <div style="flex:1;min-width:0">
+            <div style="font-family:'Baloo 2',sans-serif;font-size:27px;font-weight:800;line-height:1.05;color:var(--deep4)">Where Is It, {{ childName }}?</div>
+            <div style="font-size:13px;color:var(--deep4);opacity:.7;font-weight:700;margin-top:2px">The story of little position words</div>
+          </div>
+          <div style="background:var(--circ);border-radius:999px;padding:8px 14px;font-weight:800;font-size:15px;color:var(--golddark);white-space:nowrap">⭐ {{ totalStars }}</div>
+        </div>
+        <div style="margin:6px -20px 0">{{ sceneEl }}</div>
+      </div>
+
+      <div style="padding:20px 18px 30px;display:flex;flex-direction:column;flex:1">
+        <div style="font-family:'Baloo 2',sans-serif;font-size:15px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--sub);margin:0 0 12px 6px">The chapters</div>
+
+        <sc-for list="{{ chapters }}" as="w" hint-placeholder-count="5">
+          <button onClick="{{ w.open }}" style="display:flex;align-items:center;gap:14px;width:100%;border:none;background:{{ w.tint }};border-radius:28px;padding:14px 16px;margin-bottom:12px;cursor:pointer;text-align:left;transition:transform .1s" style-active="transform:scale(.97)">
+            <div style="width:66px;height:66px;border-radius:50%;background:var(--circ);display:flex;align-items:center;justify-content:center;flex:0 0 auto">{{ w.iconEl }}</div>
+            <div style="flex:1;min-width:0">
+              <div style="font-size:10.5px;letter-spacing:1.8px;font-weight:800;text-transform:uppercase;color:{{ w.deep }}">Chapter {{ w.word }}</div>
+              <div style="font-family:'Baloo 2',sans-serif;font-size:20px;font-weight:800;color:var(--ink);line-height:1.15">{{ w.title }}</div>
+              <div style="font-size:12px;color:var(--sub);font-weight:700">{{ w.sub }}</div>
+            </div>
+            <div style="font-size:14px;color:var(--golddark);font-weight:800;white-space:nowrap">⭐ {{ w.stars }}</div>
+          </button>
+        </sc-for>
+
+        <div style="display:flex;gap:8px;margin:10px 0 18px;justify-content:center">
+          <sc-for list="{{ badges }}" as="b" hint-placeholder-count="4">
+            <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:5px" title="{{ b.hint }}">
+              <div style="{{ b.style }}">{{ b.icon }}</div>
+              <div style="font-size:10px;font-weight:800;color:var(--sub)">{{ b.label }}</div>
+            </div>
+          </sc-for>
+        </div>
+
+        <button onClick="{{ goChart }}" style="width:100%;border:none;border-radius:22px;padding:14px;font-size:15px;font-weight:800;cursor:pointer;background:var(--tint4);color:var(--deep4);transition:transform .1s" style-active="transform:scale(.96)">⭐ Star Chart</button>
+
+        <div style="display:flex;gap:16px;margin-top:12px;justify-content:center">
+          <button onClick="{{ toggleSound }}" style="border:none;border-radius:999px;padding:9px 16px;font-size:12.5px;font-weight:800;cursor:pointer;background:var(--card);color:var(--sub)">{{ soundLabel }}</button>
+          <button onClick="{{ toggleQuiet }}" style="border:none;border-radius:999px;padding:9px 16px;font-size:12.5px;font-weight:800;cursor:pointer;background:var(--card);color:var(--sub)">{{ quietLabel }}</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- ============ SESSION · STORYBOOK PAGE ============ -->
+  <sc-if value="{{ isSession }}" hint-placeholder-val="{{ false }}">
+    <div style="{{ sessBgStyle }}" data-screen-label="Practice session">
+      <div style="display:flex;align-items:center;gap:12px">
+        <button onClick="{{ endEarly }}" style="border:none;background:var(--circ);color:var(--ink);font-size:24px;font-weight:800;width:46px;height:46px;border-radius:50%;cursor:pointer;flex:0 0 auto">‹</button>
+        <div style="flex:1;min-width:0">
+          <div style="font-size:10.5px;letter-spacing:1.8px;font-weight:800;text-transform:uppercase;color:{{ qColor }}">Chapter {{ chapterWord }}</div>
+          <div style="font-family:'Baloo 2',sans-serif;font-size:19px;font-weight:800;line-height:1.1">{{ sessTitle }}</div>
+        </div>
+        <div style="background:var(--circ);border-radius:999px;padding:7px 13px;font-size:12.5px;font-weight:800;color:var(--ink);white-space:nowrap">Page {{ pageNo }} of {{ pageCount }}</div>
+      </div>
+
+      <div style="flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center;padding:10px 0">
+        <div style="display:flex;justify-content:center"><div style="display:inline-flex;align-items:center;justify-content:center;background:var(--circ);border-radius:46% 54% 52% 48% / 55% 48% 52% 45%;padding:24px 28px;min-width:230px;min-height:150px;animation:floaty 4s ease-in-out infinite">{{ picEl }}</div></div>
+
+        <div style="font-family:'Baloo 2',sans-serif;font-size:26px;font-weight:800;line-height:1.3;margin-top:18px;padding:0 12px;color:{{ qColor }}">{{ question }}</div>
+        <div style="margin-top:10px"><button onClick="{{ speakNow }}" style="border:none;background:var(--circ);border-radius:999px;padding:9px 20px;font-size:14px;color:var(--ink);font-weight:800;cursor:pointer">🔊 Read it to me</button></div>
+
+        <sc-if value="{{ pauseOn }}" hint-placeholder-val="{{ false }}">
+          <div style="position:relative;width:150px;height:150px;margin:16px auto 0">
+            <svg viewBox="0 0 150 150" style="position:absolute;inset:0;transform:rotate(-90deg)">
+              <circle cx="75" cy="75" r="65" style="fill:none;stroke:var(--circ);stroke-width:10"></circle>
+              <circle cx="75" cy="75" r="65" style="{{ ringStyle }}"></circle>
+            </svg>
+            <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Baloo 2',sans-serif;font-size:34px;font-weight:800;color:{{ qColor }}">?</div>
+          </div>
+          <div style="font-size:15px;font-weight:800;margin-top:10px;color:{{ qColor }}">Look carefully… thinking time…</div>
+        </sc-if>
+
+        <sc-if value="{{ answerOn }}" hint-placeholder-val="{{ false }}">
+          <div style="font-family:'Baloo 2',sans-serif;font-size:28px;font-weight:800;color:var(--ink);margin-top:12px;animation:pop .4s ease;line-height:1.3">{{ answerEl }}</div>
+        </sc-if>
+      </div>
+
+      <sc-if value="{{ pauseBtnOn }}" hint-placeholder-val="{{ false }}">
+        <button onClick="{{ startPause }}" style="display:block;width:100%;border:none;border-radius:24px;padding:17px;font-size:18px;font-weight:800;cursor:pointer;background:var(--teal);color:#fff;font-family:'Baloo 2',sans-serif;transition:transform .1s" style-active="transform:scale(.97)">👀 Look and think!</button>
+      </sc-if>
+      <sc-if value="{{ judgeOn }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;gap:10px">
+          <button onClick="{{ markOwn }}" style="flex:1.2;border:none;border-radius:24px;padding:16px 8px;font-size:16.5px;font-weight:800;cursor:pointer;background:var(--teal);color:#fff;font-family:'Baloo 2',sans-serif;transition:transform .1s" style-active="transform:scale(.96)">⭐ My own answer!</button>
+          <button onClick="{{ markHelp }}" style="flex:1;border:none;border-radius:24px;padding:16px 8px;font-size:15px;font-weight:800;cursor:pointer;background:var(--circ);color:var(--ink)">I had help</button>
+        </div>
+      </sc-if>
+    </div>
+  </sc-if>
+
+  <!-- ============ DONE ============ -->
+  <sc-if value="{{ isDone }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;flex-direction:column;flex:1;padding:22px 18px 30px;text-align:center;justify-content:center;background:var(--tint3);animation:fadein .3s ease" data-screen-label="Session done">
+      <div style="font-size:70px;animation:pop .5s ease">🏆</div>
+      <div style="font-family:'Baloo 2',sans-serif;font-size:31px;font-weight:800;color:var(--deep3);margin-top:10px">{{ doneHead }}</div>
+      <div style="font-size:19px;font-weight:700;margin-top:10px">The End! You earned <b>{{ doneStars }} ⭐</b> today.</div>
+      <div style="font-size:13.5px;color:var(--sub);font-weight:700;margin-top:10px;line-height:1.5;padding:0 10px">{{ doneNote }}</div>
+      <button onClick="{{ goHomeFromDone }}" style="width:100%;border:none;border-radius:24px;padding:16px;font-size:18px;font-weight:800;cursor:pointer;background:var(--coral);color:#fff;margin-top:24px;font-family:'Baloo 2',sans-serif;transition:transform .1s" style-active="transform:scale(.97)">Back to my book</button>
+    </div>
+  </sc-if>
+
+  <!-- ============ STAR CHART ============ -->
+  <sc-if value="{{ isChart }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;flex-direction:column;flex:1;padding:22px 18px 30px;animation:fadein .3s ease" data-screen-label="Star chart">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
+        <button onClick="{{ goHome }}" style="border:none;background:var(--tint4);color:var(--deep4);font-size:24px;font-weight:800;width:46px;height:46px;border-radius:50%;cursor:pointer">‹</button>
+        <div style="font-family:'Baloo 2',sans-serif;font-size:24px;font-weight:800">Star Chart</div>
+      </div>
+      <sc-for list="{{ chartRows }}" as="r" hint-placeholder-count="5">
+        <div style="display:flex;align-items:center;gap:13px;background:{{ r.tint }};border-radius:24px;padding:13px 16px;margin-bottom:10px">
+          <div style="width:52px;height:52px;border-radius:50%;background:var(--circ);display:flex;align-items:center;justify-content:center;flex:0 0 auto">{{ r.iconEl }}</div>
+          <div style="flex:1;min-width:0">
+            <div style="font-size:15px;font-weight:800;font-family:'Baloo 2',sans-serif">{{ r.title }}</div>
+            <div style="font-size:12px;color:var(--sub);font-weight:700">{{ r.detail }}</div>
+          </div>
+          <div style="font-size:15px;font-weight:800;color:var(--golddark);white-space:nowrap">⭐ {{ r.own }}</div>
+        </div>
+      </sc-for>
+      <div style="background:var(--tint4);border-radius:22px;padding:15px 17px;font-size:12.5px;line-height:1.55;margin-top:8px"><b>Tip:</b> act these out in real life too — put a real ball ON the table, UNDER the table — and use the same little words. Real objects make the words stick.</div>
+    </div>
+  </sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:430,&quot;height&quot;:900},&quot;pauseSeconds&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;default&quot;:5,&quot;min&quot;:3,&quot;max&quot;:12,&quot;step&quot;:1,&quot;unit&quot;:&quot;s&quot;,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;Practice&quot;},&quot;autoRead&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Practice&quot;},&quot;celebrations&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Practice&quot;}}">
+class Component extends DCLogic {
+  state = this.initState();
+
+  initState() {
+    let name = 'Ivan';
+    try { const p = JSON.parse(localStorage.getItem('twm_profile')||'null'); if(p && p.name) name = p.name; } catch(e){}
+    return {
+      name,
+      log: this.stGet('log', {}),
+      prefs: this.stGet('prefs', {sound:true, quiet:false}),
+      screen: 'home',
+      sess: null, i: 0, own: 0, asked: 0,
+      phase: 'ask',
+      burst: false, confetti: []
+    };
+  }
+
+  stGet(k, fb){ try{ const v = localStorage.getItem('whr_'+k); return v ? JSON.parse(v) : fb; }catch(e){ return fb; } }
+  stSet(k, v){ try{ localStorage.setItem('whr_'+k, JSON.stringify(v)); }catch(e){} }
+
+  componentDidMount(){ this.applyTheme(); }
+  componentWillUnmount(){ clearTimeout(this._t); clearTimeout(this._b); clearTimeout(this._c); try{speechSynthesis.cancel();}catch(e){} }
+
+  applyTheme(){
+    const q = this.state.prefs.quiet, b = document.body.style;
+    const day = {bg:'#FFFBF4',card:'#FFFFFF',ink:'#4A4059',sub:'#9A90A8',
+      sky:'#EAE2F3',circ:'rgba(255,255,255,.8)',
+      tint1:'#FFE4D6',tint2:'#D9F1E7',tint3:'#FDF0C8',tint4:'#EAE2F3',tint5:'#DEEBF8',
+      deep1:'#C05A43',deep2:'#1F7D70',deep3:'#A3742B',deep4:'#6E568A',deep5:'#3D6A96',
+      coral:'#F07A5F',teal:'#3FB8A9',gold:'#F2B84B',golddark:'#9A7524',blue:'#5B8DBE'};
+    const night = {bg:'#242030',card:'#2F2A3D',ink:'#EDE8F0',sub:'#A99FB8',
+      sky:'#332E40',circ:'rgba(255,255,255,.12)',
+      tint1:'#3D2E2B',tint2:'#273B36',tint3:'#3B3527',tint4:'#332E40',tint5:'#2A3444',
+      deep1:'#F0A08C',deep2:'#7CC9BC',deep3:'#E2BC71',deep4:'#B9A3D0',deep5:'#93B5DA',
+      coral:'#D98874',teal:'#4FA396',gold:'#D0A45F',golddark:'#D9B36A',blue:'#7A9BC0'};
+    const t = q ? night : day;
+    for (const k in t) b.setProperty('--'+k, t[k]);
+    document.body.style.background = t.bg;
+  }
+
+  /* ---------- audio ---------- */
+  ac(){ if(!this._ac){ try{ this._ac = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } return this._ac; }
+  tone(f, when, dur, vol, type){
+    const c = this.ac(); if(!c) return;
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = type||'sine'; o.frequency.value = f;
+    g.gain.setValueAtTime(0, c.currentTime+when);
+    g.gain.linearRampToValueAtTime(vol||.12, c.currentTime+when+.02);
+    g.gain.exponentialRampToValueAtTime(.001, c.currentTime+when+dur);
+    o.connect(g); g.connect(c.destination);
+    o.start(c.currentTime+when); o.stop(c.currentTime+when+dur+.05);
+  }
+  sfx(name){
+    if(!this.state.prefs.sound) return;
+    if(name==='tap') this.tone(520,0,.09,.08,'triangle');
+    if(name==='star'){ this.tone(660,0,.14,.12,'triangle'); this.tone(988,.1,.22,.12,'triangle'); }
+    if(name==='reveal'){ this.tone(440,0,.12,.07,'sine'); this.tone(554,.08,.16,.07,'sine'); }
+    if(name==='fanfare'){ [523,659,784,1047].forEach((f,i)=>this.tone(f,i*.13,.3,.13,'triangle')); this.tone(1319,.55,.5,.1,'triangle'); }
+  }
+  speak(text){
+    if(!this.state.prefs.sound) return;
+    try{
+      const u = new SpeechSynthesisUtterance(text);
+      u.rate = .85; u.pitch = 1.12;
+      const vs = speechSynthesis.getVoices().filter(v=>v.lang && v.lang.slice(0,2)==='en');
+      const pick = vs.find(v=>/female|samantha|karen|zira|libby|sonia|aria/i.test(v.name)) || vs[0];
+      if(pick) u.voice = pick;
+      speechSynthesis.cancel(); speechSynthesis.speak(u);
+    }catch(e){}
+  }
+
+  /* ---------- scene drawing ---------- */
+  objSvg(kind, cx, cy){
+    if(kind==='ball') return `<circle cx="${cx}" cy="${cy}" r="16" fill="#EF6A6A"/><ellipse cx="${cx-6}" cy="${cy-7}" rx="6" ry="4" fill="#fff" opacity=".5"/>`;
+    if(kind==='apple') return `<circle cx="${cx}" cy="${cy+2}" r="14" fill="#EF6A6A"/><path d="M${cx} ${cy-11} Q${cx+2} ${cy-18} ${cx+7} ${cy-19}" stroke="#8C6239" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="${cx+9}" cy="${cy-15}" rx="6" ry="3.5" fill="#7BC067" transform="rotate(-25 ${cx+9} ${cy-15})"/>`;
+    if(kind==='cup') return `<path d="M${cx-12} ${cy-12} L${cx+12} ${cy-12} L${cx+9} ${cy+14} L${cx-9} ${cy+14} Z" fill="#5B8DBE"/><path d="M${cx+12} ${cy-8} Q${cx+21} ${cy-7} ${cx+19} ${cy+1} Q${cx+18} ${cy+8} ${cx+9} ${cy+6}" stroke="#5B8DBE" stroke-width="4" fill="none"/><ellipse cx="${cx}" cy="${cy-12}" rx="12" ry="3.5" fill="#BBD4E6"/>`;
+    if(kind==='star'){ let pts=''; for(let i=0;i<10;i++){const ang=-Math.PI/2+i*Math.PI/5, rr=i%2===0?16:7; pts+=`${(cx+rr*Math.cos(ang)).toFixed(1)},${(cy+rr*Math.sin(ang)).toFixed(1)} `;} return `<polygon points="${pts}" fill="#FFD166" stroke="#E2B23A" stroke-width="2" stroke-linejoin="round"/>`; }
+    if(kind==='book') return `<rect x="${cx-15}" y="${cy-11}" width="30" height="22" rx="3" fill="#3FB8A9"/><line x1="${cx}" y1="${cy-11}" x2="${cx}" y2="${cy+11}" stroke="#2E8D81" stroke-width="2.5"/>`;
+    return '';
+  }
+  sceneSvg(obj, container, rel){
+    const W=230, H=150;
+    let out = `<ellipse cx="115" cy="138" rx="95" ry="8" fill="#4A4059" opacity=".08"/>`;
+    if(container==='table'){
+      const table = `<rect x="45" y="78" width="140" height="11" rx="5" fill="#D19A66"/><rect x="56" y="89" width="9" height="44" rx="3" fill="#B8834F"/><rect x="165" y="89" width="9" height="44" rx="3" fill="#B8834F"/>`;
+      if(rel==='on') out += table + this.objSvg(obj, 115, 60);
+      else if(rel==='under') out += table + this.objSvg(obj, 115, 116);
+      else if(rel==='next to') out += table + this.objSvg(obj, 24, 116);
+      else if(rel==='behind') out += this.objSvg(obj, 115, 70) + table.replace('fill="#D19A66"','fill="#D19A66"');
+    } else {
+      const back = `<rect x="75" y="65" width="80" height="58" rx="6" fill="#E9C89F"/>`;
+      const front = `<rect x="75" y="82" width="80" height="41" rx="6" fill="#D9AF7E"/><path d="M75 82 L60 68 M155 82 L170 68" stroke="#C79B6A" stroke-width="5" stroke-linecap="round"/>`;
+      if(rel==='in') out += back + this.objSvg(obj, 115, 82) + front;
+      else if(rel==='on') out += back + front + this.objSvg(obj, 115, 50);
+      else if(rel==='next to') out += back + front + this.objSvg(obj, 38, 112);
+      else if(rel==='behind') out += this.objSvg(obj, 115, 52) + back + front;
+      else if(rel==='under') out += back + front + this.objSvg(obj, 115, 132);
+    }
+    return `<svg width="220" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" style="display:block;max-width:100%">${out}</svg>`;
+  }
+  chapterIcon(rel){
+    return this.sceneSvg('ball', rel==='under'||rel==='on' ? 'table' : 'box', rel).replace('width="220"','width="52"');
+  }
+  svgEl(html){ return React.createElement('div', {style:{display:'flex',justifyContent:'center'}, dangerouslySetInnerHTML:{__html: html}}); }
+  scene(){
+    return `<svg viewBox="0 0 440 110" width="100%" style="display:block" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="375" cy="28" r="20" fill="#FFD166"/>
+      <ellipse cx="80" cy="30" rx="34" ry="13" fill="#fff" opacity=".85"/>
+      <ellipse cx="112" cy="36" rx="26" ry="10" fill="#fff" opacity=".7"/>
+      <ellipse cx="250" cy="20" rx="28" ry="10" fill="#fff" opacity=".6"/>
+      <ellipse cx="90" cy="135" rx="180" ry="60" fill="#D8C9E8"/>
+      <ellipse cx="350" cy="145" rx="200" ry="70" fill="#CBB8E0"/>
+      <ellipse cx="220" cy="160" rx="260" ry="75" fill="#BDA8D6"/>
+    </svg>`;
+  }
+
+  /* ---------- content ---------- */
+  buildChapters(){
+    const names = {ball:'the ball', apple:'the apple', cup:'the cup', star:'the star', book:'the book'};
+    const mk = (obj, container, rel, distractor) => {
+      const n = names[obj], cn = container==='table' ? 'the table' : 'the box';
+      return {obj, container, rel,
+        q:`Is ${n} ${rel} ${cn} or ${distractor} ${cn}?`,
+        spoken:`Look! Is ${n} ${rel} ${cn}, or ${distractor} ${cn}?`,
+        answer:`${n.charAt(0).toUpperCase()+n.slice(1)} is <b>${rel}</b> ${cn}.`,
+        spokenAnswer:`${n} is ${rel} ${cn}! Well done!`};
+    };
+    return [
+      {key:'on', word:'One', title:'On', sub:'On top of things', tint:1, rel:'on', cards:[
+        mk('ball','table','on','under'), mk('apple','table','on','under'), mk('cup','table','on','under'),
+        mk('star','box','on','in'), mk('book','box','on','next to')]},
+      {key:'under', word:'Two', title:'Under', sub:'Down below things', tint:2, rel:'under', cards:[
+        mk('ball','table','under','on'), mk('apple','table','under','on'), mk('cup','table','under','on'),
+        mk('star','table','under','on'), mk('book','table','under','on')]},
+      {key:'in', word:'Three', title:'In', sub:'Inside things', tint:3, rel:'in', cards:[
+        mk('ball','box','in','on'), mk('apple','box','in','next to'), mk('star','box','in','on'),
+        mk('cup','box','in','behind'), mk('book','box','in','on')]},
+      {key:'nextto', word:'Four', title:'Next to', sub:'Right beside things', tint:4, rel:'next to', cards:[
+        mk('ball','box','next to','in'), mk('apple','table','next to','on'), mk('cup','box','next to','in'),
+        mk('star','box','next to','on'), mk('book','table','next to','under')]},
+      {key:'behind', word:'Five', title:'Behind', sub:'Hiding at the back', tint:5, rel:'behind', cards:[
+        mk('ball','box','behind','in'), mk('apple','box','behind','next to'), mk('star','box','behind','on'),
+        mk('cup','box','behind','in'), mk('book','box','behind','next to')]}
+    ];
+  }
+
+  totalStars(){ let t=0; const log=this.state.log; for(const w in log) for(const d in log[w]) t += log[w][d].own; return t; }
+  chapStats(key){ const w=this.state.log[key]||{}; let days=0,asked=0,own=0; for(const d in w){days++;asked+=w[d].asked;own+=w[d].own;} return {days,asked,own}; }
+
+  /* ---------- session flow ---------- */
+  startChapter(key){
+    const w = this.buildChapters().find(x=>x.key===key);
+    this.sfx('tap');
+    this.setState({screen:'session', sess:w, i:0, own:0, asked:0, phase:'ask'}, ()=>this.autoRead());
+  }
+  autoRead(){
+    if(!(this.props.autoRead ?? true)) return;
+    clearTimeout(this._t);
+    this._t = setTimeout(()=>{ const c=this.card(); if(c && this.state.phase==='ask') this.speak(c.spoken); }, 500);
+  }
+  card(){ const s=this.state; return s.sess ? s.sess.cards[s.i] : null; }
+  pauseSecs(){ return this.props.pauseSeconds ?? 5; }
+  startPause(){
+    this.sfx('tap');
+    this.setState({phase:'pause'});
+    clearTimeout(this._t);
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this._t = setTimeout(()=>{
+      this.sfx('reveal');
+      this.setState({phase:'answer'});
+      const c = this.card();
+      if(c && (this.props.autoRead ?? true)) setTimeout(()=>this.speak(c.spokenAnswer), 300);
+    }, reduced?1200:this.pauseSecs()*1000);
+  }
+  mark(own){
+    const s = this.state, celebrate = this.props.celebrations ?? true;
+    if(own){ this.sfx('star'); if(celebrate){ this.setState({burst:true}); clearTimeout(this._b); this._b=setTimeout(()=>this.setState({burst:false}),850); } }
+    else this.sfx('tap');
+    const i = s.i+1, own2 = s.own+(own?1:0), asked = s.asked+1;
+    if(i >= s.sess.cards.length){
+      this.saveLog(own2, asked);
+      this.sfx('fanfare');
+      if(own2>0 && celebrate) this.dropConfetti();
+      this.setState({i, own:own2, asked, screen:'done'});
+    } else {
+      this.setState({i, own:own2, asked, phase:'ask'}, ()=>this.autoRead());
+    }
+  }
+  saveLog(own, asked){
+    const log = this.state.log, key=this.state.sess.key, day=new Date().toISOString().slice(0,10);
+    if(!log[key]) log[key]={};
+    const prev = log[key][day]||{asked:0,own:0};
+    log[key][day] = {asked:prev.asked+asked, own:prev.own+own};
+    this.stSet('log', log);
+    this.setState({log});
+  }
+  endEarly(){
+    clearTimeout(this._t);
+    if(this.state.asked>0) this.saveLog(this.state.own, this.state.asked);
+    this.setState({screen:'home', asked:0, own:0});
+  }
+  dropConfetti(){
+    const colors = ['#F07A5F','#3FB8A9','#F2B84B','#9C7BB5','#5B8DBE','#EF6A6A'];
+    const pieces = [];
+    for(let i=0;i<38;i++){
+      pieces.push({key:i, style:{position:'fixed', top:'-24px', left:(Math.random()*100)+'%', width:'10px', height:'14px',
+        borderRadius:'3px', background:colors[i%colors.length], zIndex:60, pointerEvents:'none',
+        transform:`rotate(${Math.floor(Math.random()*180)}deg)`,
+        animation:`fall ${(2+Math.random()*1.5).toFixed(2)}s ease-in ${(Math.random()*.7).toFixed(2)}s forwards`}});
+    }
+    this.setState({confetti:pieces});
+    clearTimeout(this._c);
+    this._c = setTimeout(()=>this.setState({confetti:[]}), 4500);
+  }
+
+  /* ---------- render ---------- */
+  renderVals(){
+    const s = this.state;
+    const chaptersData = this.buildChapters();
+    const chapters = chaptersData.map(w=>({word:w.word, title:w.title, sub:w.cards.length+' pages · '+w.sub,
+      stars:this.chapStats(w.key).own, tint:`var(--tint${w.tint})`, deep:`var(--deep${w.tint})`,
+      iconEl:this.svgEl(this.chapterIcon(w.rel)), open:()=>this.startChapter(w.key)}));
+
+    const total = this.totalStars();
+    const badgeDefs = [{at:5,icon:'🌱',label:'First 5'},{at:12,icon:'🌟',label:'Word wizard'},{at:25,icon:'🎈',label:'Full book'},{at:50,icon:'🏆',label:'Champion'}];
+    const badges = badgeDefs.map(b=>({icon:b.icon, label:b.label, hint:b.at+' own answers',
+      style:{width:'54px', height:'54px', borderRadius:'50%', display:'flex', alignItems:'center', justifyContent:'center', fontSize:'24px',
+        background: total>=b.at ? 'var(--tint3)' : 'var(--card)',
+        filter: total>=b.at ? 'none' : 'grayscale(1)', opacity: total>=b.at ? 1 : .45}}));
+
+    const c = this.card();
+    const tn = s.sess ? s.sess.tint : 1;
+    const reduced = typeof window!=='undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const chartRows = chaptersData.map(w=>{
+      const st = this.chapStats(w.key);
+      return {title:w.title, tint:`var(--tint${w.tint})`, iconEl:this.svgEl(this.chapterIcon(w.rel)), own:st.own,
+        detail: st.days===0 ? 'Not practised yet' : `${st.days} day${st.days>1?'s':''} · ${st.asked} questions · ${st.own} own answers`};
+    });
+
+    return {
+      isHome: s.screen==='home', isSession: s.screen==='session', isDone: s.screen==='done', isChart: s.screen==='chart',
+      childName: s.name, totalStars: total, chapters, badges,
+      sceneEl: this.svgEl(this.scene()),
+      goHome: ()=>{ this.sfx('tap'); this.setState({screen:'home'}); },
+      goChart: ()=>{ this.sfx('tap'); this.setState({screen:'chart'}); },
+      goHomeFromDone: ()=>{ this.sfx('tap'); this.setState({screen:'home'}); },
+      toggleSound: ()=>{ const prefs={...s.prefs, sound:!s.prefs.sound}; this.stSet('prefs',prefs); this.setState({prefs}, ()=>{ if(prefs.sound) this.sfx('tap'); }); },
+      toggleQuiet: ()=>{ const prefs={...s.prefs, quiet:!s.prefs.quiet}; this.stSet('prefs',prefs); this.setState({prefs}, ()=>this.applyTheme()); },
+      soundLabel: s.prefs.sound ? '🔊 Sounds on' : '🔇 Sounds off',
+      quietLabel: s.prefs.quiet ? '🌙 Evening mode' : '☀️ Day mode',
+      /* session */
+      sessTitle: s.sess ? s.sess.title : '',
+      chapterWord: s.sess ? s.sess.word : '',
+      pageNo: s.sess ? Math.min(s.i+1, s.sess.cards.length) : 1,
+      pageCount: s.sess ? s.sess.cards.length : 1,
+      qColor: `var(--deep${tn})`,
+      sessBgStyle: {display:'flex', flexDirection:'column', flex:1, padding:'20px 16px 26px',
+        background:`var(--tint${tn})`, animation:'fadein .3s ease'},
+      picEl: c ? this.svgEl(this.sceneSvg(c.obj, c.container, c.rel)) : null,
+      question: c ? c.q : '',
+      speakNow: ()=>{ const cc=this.card(); if(cc) this.speak(this.state.phase==='answer' ? cc.spokenAnswer : cc.spoken); },
+      pauseOn: s.screen==='session' && s.phase==='pause',
+      pauseBtnOn: s.screen==='session' && s.phase==='ask',
+      answerOn: s.screen==='session' && s.phase==='answer',
+      judgeOn: s.screen==='session' && s.phase==='answer',
+      answerEl: c ? React.createElement('div',{dangerouslySetInnerHTML:{__html:c.answer}}) : null,
+      ringStyle: {fill:'none', stroke:`var(--deep${tn})`, strokeWidth:10, strokeLinecap:'round', strokeDasharray:408, strokeDashoffset:0,
+        animation:`count ${reduced?1.2:this.pauseSecs()}s linear forwards`},
+      startPause: ()=>this.startPause(),
+      markOwn: ()=>this.mark(true),
+      markHelp: ()=>this.mark(false),
+      endEarly: ()=>this.endEarly(),
+      /* done */
+      doneHead: s.own>0 ? 'Amazing looking, '+s.name+'!' : 'Great practice!',
+      doneStars: s.own,
+      doneNote: s.asked>0 && s.own===s.asked ? 'Every single answer was their own — celebrate big tonight!' :
+        s.own>0 ? 'Own answers: '+s.own+' of '+s.asked+'. Every one is a win — the pictures are doing their job.' :
+        'No own answers yet is okay — point to the object and say the word together. Same pages tomorrow.',
+      chartRows, burstOn: s.burst, confetti: s.confetti
+    };
+  }
+}
+</script>
+</body>
+</html>
